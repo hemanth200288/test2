@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Contact Details{% endblock %}
+{% block page_title %}Contact Details{% endblock %}
+
+{% block extra_css %}
+<!-- Contacts-specific styles -->
+<link rel="stylesheet" href="/static/css/contacts.css?v=20251116">
+{% endblock %}
+
+{% block content %}
+<div class="page-actions">
+    <button class="btn-secondary glass-effect" onclick="navigateBack()">
+        <i class="fas fa-arrow-left"></i> Back to Contacts
+    </button>
+</div>
+
+<script>
+function navigateBack() {
+    // Use SPA navigation if available, otherwise fallback to regular navigation
+    if (typeof window.navigateTo === 'function') {
+        window.navigateTo('/contacts');
+    } else {
+        window.location.href = '/contacts';
+    }
+}
+</script>
+
+<div class="detail-container">
+    <!-- Contact Info Card -->
+    <div class="detail-card glass-effect">
+        <div class="detail-header">
+            <div>
+                <h2>{{ contact.FirstName }} {{ contact.LastName }}</h2>
+                <p class="subtitle">{{ contact.JobTitle or 'No Job Title' }} at {{ contact.CompanyName or 'No Company' }}</p>
+            </div>
+            <span class="status-badge {{ contact.Status or 'active' | lower }}">{{ contact.Status or 'Active' }}</span>
+        </div>
+        
+        <div class="detail-grid">
+            <div class="detail-item">
+                <i class="fas fa-envelope"></i>
+                <div>
+                    <span class="label">Email</span>
+                    <span class="value">{{ contact.EmailAddress }}</span>
+                </div>
+            </div>
+            <div class="detail-item">
+                <i class="fas fa-phone"></i>
+                <div>
+                    <span class="label">Phone</span>
+                    <span class="value">{{ contact.PhoneNumber or 'N/A' }}</span>
+                </div>
+            </div>
+            <div class="detail-item">
+                <i class="fab fa-linkedin"></i>
+                <div>
+                    <span class="label">LinkedIn</span>
+                    <a href="{{ contact.LinkedInURL }}" target="_blank" class="value link">View Profile</a>
+                </div>
+            </div>
+            <div class="detail-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <div>
+                    <span class="label">Location</span>
+                    <span class="value">{{ contact.Location or 'N/A' }}</span>
+                </div>
+            </div>
+            <div class="detail-item">
+                <i class="fas fa-bullhorn"></i>
+                <div>
+                    <span class="label">Campaign</span>
+                    <span class="value">{{ contact.CampaignName or 'None' }}</span>
+                </div>
+            </div>
+            <div class="detail-item">
+                <i class="fas fa-box"></i>
+                <div>
+                    <span class="label">Product</span>
+                    <span class="value">{{ contact.ProductName or 'None' }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Email Sequence Status -->
+    <div class="sequences-section">
+        <h3><i class="fas fa-stream"></i> Email Sequences</h3>
+        
+        {% if sequence_details %}
+            {% for seq_detail in sequence_details %}
+            <div class="sequence-card glass-effect">
+                <div class="sequence-header">
+                    <h4>Sequence #{{ seq_detail.sequence.SequenceID }}</h4>
+                    <div class="sequence-badges">
+                        {% if seq_detail.sequence.Replied %}
+                        <span class="badge success"><i class="fas fa-reply"></i> Replied</span>
+                        {% endif %}
+                        {% if seq_detail.sequence.OptedOut %}
+                        <span class="badge danger"><i class="fas fa-ban"></i> Opted Out</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="email-progress">
+                    {% for email in seq_detail.emails %}
+                    <div class="email-step">
+                        <div class="step-icon {{ email.EmailStatus | lower }}">
+                            {% if email.EmailStatus == 'Sent' %}
+                            <i class="fas fa-check"></i>
+                            {% elif email.EmailStatus == 'Failed' %}
+                            <i class="fas fa-times"></i>
+                            {% elif email.EmailStatus == 'Pending' or email.EmailStatus == 'Scheduled' %}
+                            <i class="fas fa-clock"></i>
+                            {% else %}
+                            <i class="fas fa-envelope"></i>
+                            {% endif %}
+                        </div>
+                        <div class="step-content">
+                            <h5>Email {{ email.StepNumber }}</h5>
+                            <p class="email-subject">{{ email.Subject or 'No Subject' }}</p>
+                            <div class="email-meta">
+                                <span class="status-badge {{ email.EmailStatus | lower }}">{{ email.EmailStatus }}</span>
+                                {% if email.SentDate %}
+                                <span class="timestamp">Sent: {{ email.SentDate.strftime('%b %d, %Y %I:%M %p') }}</span>
+                                {% elif email.Email1ScheduledDate %}
+                                <span class="timestamp">Scheduled: {{ email.Email1ScheduledDate.strftime('%b %d, %Y %I:%M %p') }}</span>
+                                {% endif %}
+                            </div>
+                            {% if email.FailureReason %}
+                            <p class="error-msg"><i class="fas fa-exclamation-circle"></i> {{ email.FailureReason }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                {% if seq_detail.sequence.ThreadID %}
+                <a href="/threads/{{ seq_detail.sequence.ThreadID }}" class="btn-secondary glass-effect">
+                    <i class="fas fa-comments"></i> View Thread
+                </a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state glass-effect">
+                <i class="fas fa-inbox"></i>
+                <p>No email sequences found for this contact</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Email Thread{% endblock %}
+{% block page_title %}Email Conversation{% endblock %}
+
+{% block extra_css %}
+<!-- Sequences-specific styles (includes thread view) -->
+<link rel="stylesheet" href="/static/css/sequences.css?v=20251116">
+{% endblock %}
+
+{% block content %}
+<div class="thread-container glass-effect">
+    <div class="thread-header">
+        {% if sequence %}
+        <h2><i class="fas fa-comments"></i> {{ sequence.FirstName }} {{ sequence.LastName }} - {{ sequence.CampaignName or 'No Campaign' }}</h2>
+        <div class="contact-info">
+            <span class="contact-email">{{ sequence.EmailAddress }}</span>
+            <span class="badge">Sequence ID: {{ sequence_id }}</span>
+        </div>
+        {% else %}
+        <h2><i class="fas fa-comments"></i> Thread ID: {{ thread_id }}</h2>
+        {% endif %}
+        <button onclick="window.history.back()" class="btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back
+        </button>
+    </div>
+
+    <div class="thread-messages">
+        {% for email in emails %}
+        <div class="message {% if email.EmailStatus == 'Sent' %}outgoing{% else %}incoming{% endif %}">
+            <div class="message-avatar">
+                {% if email.EmailStatus == 'Sent' %}
+                <i class="fas fa-robot"></i>
+                {% else %}
+                {{ email.FirstName[0] if email.FirstName else 'U' }}
+                {% endif %}
+            </div>
+            
+            <div class="message-content glass-effect">
+                <div class="message-header">
+                    <strong>
+                        {% if email.EmailStatus == 'Sent' %}
+                        Your Email Bot
+                        {% else %}
+                        {{ email.FirstName }} {{ email.LastName }}
+                        {% endif %}
+                    </strong>
+                    <span class="message-time">
+                        {% if email.GeneratedDate %}
+                            {{ email.GeneratedDate.strftime('%b %d, %Y %I:%M %p') }}
+                        {% elif email.CreatedDate %}
+                            {{ email.CreatedDate.strftime('%b %d, %Y %I:%M %p') }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </span>
+                </div>
+                
+                <div class="message-subject">
+                    <strong>Subject:</strong> {{ email.Subject or 'No Subject' }}
+                    <span class="step-number">Step {{ email.StepNumber }}</span>
+                </div>
+                
+                {% if email.Body %}
+                <div class="message-body">
+                    {{ email.Body | safe }}
+                </div>
+                {% endif %}
+                
+                <div class="message-footer">
+                    <span class="status-badge {{ email.EmailStatus | lower if email.EmailStatus else 'unknown' }}">{{ email.EmailStatus or 'Unknown' }}</span>
+                    {% if email.MessageID %}
+                    <span class="message-id-small">ID: {{ email.MessageID[:15] }}...</span>
+                    {% endif %}
+                    {% if email.SentDate %}
+                    <span class="sent-time">Sent: {{ email.SentDate.strftime('%b %d, %Y %I:%M %p') }}</span>
+                    {% endif %}
+                </div>
+                
+                {% if email.FailureReason %}
+                <div class="failure-reason">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Failure:</strong> {{ email.FailureReason }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        
+        {% if not emails %}
+        <div class="no-messages">
+            <i class="fas fa-inbox"></i>
+            <p>No emails found for this sequence.</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="thread-actions">
+        <a href="/sequences" class="btn-secondary">
+            <i class="fas fa-stream"></i> Back to Sequences
+        </a>
+        {% if sequence %}
+        <a href="/contacts/{{ sequence.ContactID }}" class="btn-info">
+            <i class="fas fa-user"></i> View Contact
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,729 @@
+/* Sequence Styles */
+
+
+/* 
+  Usage: Styles for the sequences section and email timeline.
+  - Used in: contact_detail.html, sequence_detail.html.
+*/
+
+.sequences-section h3,
+.email-timeline h3 {
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+
+/* 
+  Usage: Styles for individual sequence cards.
+  - Used in: contact_detail.html.
+*/
+
+.sequence-card {
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+
+/* 
+  Usage: Header for sequence cards.
+  - Used in: contact_detail.html.
+*/
+
+.sequence-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+
+/* 
+  Usage: Container for badges within sequence cards.
+  - Used in: contact_detail.html, sequence_detail.html.
+*/
+
+.sequence-badges {
+    display: flex;
+    gap: 10px;
+}
+
+
+/* 
+  Usage: General badge styles.
+  - Used in: contact_detail.html, sequence_detail.html, thread_view.html.
+*/
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* 
+  Usage: Modifier classes for badges.
+  - Used in: contact_detail.html, sequence_detail.html.
+*/
+
+.badge.success {
+    background: rgba(37, 99, 235, 0.18);
+    color: var(--purple-secondary);
+    border: 1px solid var(--purple-primary);
+}
+
+.badge.danger {
+    background: rgba(56, 189, 248, 0.18);
+    color: var(--pink-secondary);
+    border: 1px solid var(--pink-primary);
+}
+
+.badge.info {
+    background: rgba(37, 99, 235, 0.12);
+    color: var(--text-primary);
+    border: 1px solid var(--purple-secondary);
+}
+
+.badge.large {
+    padding: 10px 20px;
+    font-size: 14px;
+}
+
+
+/* 
+  Usage: Container for email progress steps.
+  - Used in: contact_detail.html.
+*/
+
+.email-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+
+/* 
+  Usage: Styles for individual steps in the email progress timeline.
+  - Used in: contact_detail.html.
+*/
+
+.email-step {
+    display: flex;
+    gap: 20px;
+}
+
+
+/* 
+  Usage: Icon for each step in the email progress timeline.
+  - Used in: contact_detail.html.
+*/
+
+.step-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 20px;
+}
+
+
+/* 
+  Usage: Modifier classes for step icons based on email status.
+  - Used in: contact_detail.html.
+*/
+
+.step-icon.sent {
+    background: rgba(6, 255, 165, 0.2);
+    color: var(--green-primary);
+}
+
+.step-icon.failed {
+    background: rgba(239, 35, 60, 0.2);
+    color: var(--red-primary);
+}
+
+.step-icon.pending,
+.step-icon.scheduled {
+    background: rgba(251, 86, 7, 0.2);
+    color: var(--orange-primary);
+}
+
+
+/* 
+  Usage: Content area for each step in the email progress timeline.
+  - Used in: contact_detail.html.
+*/
+
+.step-content {
+    flex: 1;
+}
+
+.step-content h5 {
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.email-subject {
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+}
+
+.email-meta {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.timestamp {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+
+/* 
+  Usage: Styles for the empty state message.
+  - Used in: contact_detail.html.
+*/
+
+.empty-state {
+    padding: 60px;
+    text-align: center;
+}
+
+.empty-state i {
+    font-size: 64px;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+}
+
+
+/* Timeline */
+
+
+/* 
+  Usage: Styles for the timeline items in the sequence detail page.
+  - Used in: sequence_detail.html.
+*/
+
+.timeline-item {
+    display: flex;
+    gap: 30px;
+    margin-bottom: 30px;
+    position: relative;
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: 25px;
+    top: 60px;
+    bottom: -30px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--pink-primary), var(--purple-primary));
+}
+
+.timeline-item:last-child::before {
+    display: none;
+}
+
+
+/* 
+  Usage: Marker for each item in the timeline.
+  - Used in: sequence_detail.html.
+*/
+
+.timeline-marker {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+    border: 3px solid var(--bg-dark);
+}
+
+
+/* 
+  Usage: Modifier classes for timeline markers based on status.
+  - Used in: sequence_detail.html.
+*/
+
+.timeline-marker.sent {
+    background: linear-gradient(135deg, var(--green-primary), rgba(50, 255, 180, 0.8));
+}
+
+.timeline-marker.failed {
+    background: linear-gradient(135deg, var(--red-primary), rgba(255, 60, 80, 0.8));
+}
+
+.timeline-marker.pending,
+.timeline-marker.scheduled {
+    background: linear-gradient(135deg, var(--orange-primary), rgba(255, 120, 50, 0.8));
+}
+
+.step-number {
+    font-weight: bold;
+    color: white;
+}
+
+.timeline-content {
+    flex: 1;
+}
+
+
+/* 
+  Usage: Styles for the email card in the timeline.
+  - Used in: sequence_detail.html.
+*/
+
+.email-card {
+    padding: 20px;
+    margin-bottom: 0;
+}
+
+.email-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 15px;
+}
+
+.email-body {
+    background: rgba(255, 255, 255, 0.02);
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+
+/* 
+  Usage: Styles for displaying the reason for a failed email.
+  - Used in: sequence_detail.html, thread_view.html.
+*/
+
+.failure-reason {
+    background: rgba(239, 35, 60, 0.1);
+    border-left: 3px solid var(--red-primary);
+    padding: 12px;
+    margin-top: 15px;
+    color: var(--red-primary);
+    font-size: 14px;
+}
+
+
+/* 
+  Usage: Container for action buttons within an email card.
+  - Used in: sequence_detail.html.
+*/
+
+.email-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 15px;
+    align-items: center;
+}
+
+.message-id {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-family: 'Courier New', monospace;
+}
+
+
+/* Thread View */
+
+
+/* 
+  Usage: Container for the email thread view.
+  - Used in: thread_view.html.
+*/
+
+.thread-container {
+    padding: 30px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+
+/* 
+  Usage: Header for the thread view.
+  - Used in: thread_view.html.
+*/
+
+.thread-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+
+/* 
+  Usage: Container for all messages in a thread.
+  - Used in: thread_view.html.
+*/
+
+.thread-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+
+/* 
+  Usage: Styles for individual messages in a thread.
+  - Used in: thread_view.html.
+*/
+
+.message {
+    display: flex;
+    gap: 15px;
+}
+
+.message.outgoing {
+    flex-direction: row-reverse;
+}
+
+.message-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--pink-primary), var(--purple-primary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.message-content {
+    max-width: 70%;
+    padding: 20px;
+}
+
+
+/* 
+  Usage: Styles for the content of outgoing messages.
+  - Used in: thread_view.html.
+*/
+
+.message.outgoing .message-content {
+    background: rgba(255, 0, 110, 0.1);
+    border: 1px solid rgba(255, 0, 110, 0.3);
+}
+
+
+/* 
+  Usage: Header for each message in a thread.
+  - Used in: thread_view.html.
+*/
+
+.message-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.message-time {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.message-subject {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--glass-border);
+    font-size: 14px;
+}
+
+.message-body {
+    line-height: 1.6;
+    color: var(--text-primary);
+    margin-bottom: 15px;
+}
+
+
+/* 
+  Usage: Footer for each message in a thread.
+  - Used in: thread_view.html.
+*/
+
+.message-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid var(--glass-border);
+}
+
+.message-id-small {
+    font-size: 10px;
+    color: var(--text-secondary);
+    font-family: 'Courier New', monospace;
+}
+
+
+/* Sequence Controls */
+
+
+/* 
+  Usage: Container for sequence control buttons.
+  - Used in: sequence_detail.html.
+*/
+
+.sequence-controls {
+    padding: 25px;
+}
+
+.control-buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+
+/* 
+  Usage: Responsive styles for forms and detail grids on smaller screens.
+  - Used in: All pages with forms or detail grids.
+*/
+
+@media (max-width: 768px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    .form-group.full-width {
+        grid-column: span 1;
+    }
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+    .message-content {
+        max-width: 85%;
+    }
+    .control-buttons {
+        flex-direction: column;
+    }
+}
+
+
+/* Modal improvements */
+
+
+/* Thread View Styles */
+
+.thread-container {
+    max-width: 1000px;
+    margin: 20px auto;
+    padding: 20px;
+}
+
+.thread-header {
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.thread-header h2 {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.contact-info {
+    margin: 10px 0;
+    text-align: center;
+}
+
+.contact-email {
+    color: var(--blue-primary);
+    font-weight: 500;
+    margin-right: 15px;
+}
+
+.thread-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.message {
+    display: flex;
+    gap: 15px;
+}
+
+.message.outgoing {
+    flex-direction: row-reverse;
+}
+
+.message-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--pink-primary), var(--purple-primary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.message-content {
+    flex: 1;
+    max-width: 70%;
+    padding: 20px;
+}
+
+.message-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.message-time {
+    font-size: 0.85em;
+    color: var(--text-secondary);
+}
+
+.message-subject {
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.message-subject strong {
+    color: var(--text-primary);
+}
+
+.step-number {
+    float: right;
+    font-size: 0.9em;
+    color: #666;
+    background: var(--bg-accent);
+    padding: 2px 8px;
+    border-radius: 12px;
+}
+
+.message-body {
+    margin: 15px 0;
+    line-height: 1.6;
+    color: var(--text-primary);
+}
+
+.message-footer {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px solid var(--glass-border);
+}
+
+.message-id-small {
+    font-size: 0.8em;
+    color: var(--text-secondary);
+    font-family: monospace;
+}
+
+.sent-time {
+    font-size: 0.8em;
+    color: #28a745;
+    margin-left: 10px;
+}
+
+.failure-reason {
+    padding: 10px;
+    background: rgba(255, 0, 0, 0.1);
+    border-left: 4px solid var(--red-primary);
+    color: var(--red-primary);
+    margin-top: 10px;
+    border-radius: 4px;
+}
+
+.failure-reason i {
+    margin-right: 8px;
+}
+
+.no-messages {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-secondary);
+}
+
+.no-messages i {
+    font-size: 4em;
+    margin-bottom: 20px;
+    opacity: 0.3;
+}
+
+.no-messages p {
+    font-size: 16px;
+}
+
+.thread-actions {
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 30px;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+/* Status badge modifiers for thread view */
+.status-badge.generated {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(29, 78, 216, 0.2));
+    color: #93c5fd;
+    border: 1px solid rgba(59, 130, 246, 0.4);
+}
+
+.status-badge.sent {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(5, 150, 105, 0.2));
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.status-badge.failed {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.3), rgba(220, 38, 38, 0.2));
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.status-badge.paused {
+    background: linear-gradient(135deg, rgba(251, 146, 60, 0.3), rgba(249, 115, 22, 0.2));
+    color: #fdba74;
+    border: 1px solid rgba(251, 146, 60, 0.4);
+}
+
+.status-badge.unknown {
+    background: rgba(107, 114, 128, 0.2);
+    color: #9ca3af;
+    border: 1px solid rgba(107, 114, 128, 0.3);
+}

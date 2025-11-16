@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+{% block title %}Contacts{% endblock %}
+{% block page_title %}Contact Management{% endblock %}
+
+{% block extra_css %}
+<!-- Contacts-specific styles -->
+<link rel="stylesheet" href="/static/css/contacts.css?v=20251116">
+{% endblock %}
+
+{% block content %}
+<!-- Loading Animation -->
+<div id="loadingOverlay" class="loading-overlay" style="display: none;">
+    <div class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Loading contacts...</p>
+    </div>
+</div>
+
+<div class="page-actions">
+    <button class="btn-primary glass-effect" onclick="openModal('addContactModal')">
+        <i class="fas fa-plus"></i> Add Contact
+    </button>
+    <button class="btn-secondary glass-effect" onclick="openModal('uploadCsvModal')">
+        <i class="fas fa-upload"></i> Upload CSV
+    </button>
+    <button class="btn-info glass-effect" onclick="startScraping()" id="scrapingBtn">
+        <i class="fas fa-search"></i> Start Scraping
+    </button>
+    <button class="btn-success glass-effect" onclick="startEmailSending()" id="emailBtn">
+        <i class="fas fa-envelope"></i> Start Email Campaign
+    </button>
+    <button class="pagination-btn glass-effect" onclick="refreshContacts()" id="refreshBtn" title="Refresh Contacts">
+        <i class="fas fa-sync-alt"></i>
+    </button>
+</div>
+
+<!-- Search and Filters -->
+<div class="filter-section glass-effect">
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="Search contacts..." onkeyup="handleSearchKeyup(event)">
+        <i class="fas fa-search"></i>
+    </div>
+    
+    <select id="campaignFilter" onchange="loadContacts()">
+        <option value="">All Campaigns</option>
+        {% for campaign in campaigns %}
+        <option value="{{ campaign.CampaignID }}">{{ campaign.CampaignName }}</option>
+        {% endfor %}
+    </select>
+    
+    <select id="productFilter" onchange="loadContacts()">
+        <option value="">All Products</option>
+        {% for product in products %}
+        <option value="{{ product.ProductID }}">{{ product.ProductName }}</option>
+        {% endfor %}
+    </select>
+    
+    <select id="statusFilter" onchange="loadContacts()">
+        <option value="">All Status</option>
+        <option value="Active">Active</option>
+        <option value="Paused">Paused</option>
+        <option value="Converted">Converted</option>
+    </select>
+</div>
+
+<!-- Contacts Table -->
+<div class="table-container glass-effect">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 12%;">Name</th>
+                <th style="width: 18%;">Email</th>
+                <th style="width: 15%;">Company</th>
+                <th style="width: 15%;">Job Title</th>
+                <th style="width: 12%;">Campaign</th>
+                <th style="width: 10%;">Product</th>
+                <th style="width: 8%;">Status</th>
+                <th style="width: 10%; min-width: 120px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody id="contactsTableBody">
+            {% for contact in contacts %}
+            <tr>
+                <td style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ contact.FirstName }} {{ contact.LastName }}">{{ contact.FirstName }} {{ contact.LastName }}</td>
+                <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ contact.EmailAddress }}">{{ contact.EmailAddress }}</td>
+                <td style="max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ contact.CompanyName or '' }}">{{ contact.CompanyName or '' }}</td>
+                <td style="max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ contact.JobTitle or '' }}">{{ contact.JobTitle or '' }}</td>
+                <td style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ contact.CampaignName or '' }}">{{ contact.CampaignName or '' }}</td>
+                <td style="max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ contact.ProductName or '' }}">{{ contact.ProductName or '' }}</td>
+                <td>
+                    <span class="status-badge {{ contact.Status|lower }}">
+                        {{ contact.Status or 'Active' }}
+                    </span>
+                </td>
+                <td class="actions" style="min-width: 120px;">
+                    <button class="action-btn view" onclick="viewContact('{{ contact.ContactID }}')" title="View Details">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="action-btn edit" onclick="editContact('{{ contact.ContactID }}')" title="Edit">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="action-btn delete" onclick="deleteContact('{{ contact.ContactID }}')" title="Delete">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" class="text-center">
+                    <div class="no-contacts">
+                        <i class="fas fa-users"></i>
+                        <p>No contacts found{% if search_term %} matching "{{ search_term }}"{% endif %}</p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Loading indicator for table -->
+    <div id="tableLoading" class="table-loading" style="display: none;">
+        <div class="spinner-small"></div>
+        <span>Loading contacts...</span>
+    </div>
+</div>
+
+<!-- Pagination -->
+<div class="pagination-container">
+    <div class="pagination-info">
+        Showing {{ (current_page - 1) * page_size + 1 }} to 
+        {{ [current_page * page_size, total_count] | min }} of {{ total_count }} contacts
+        {% if search_term %}
+            matching "{{ search_term }}"
+        {% endif %}
+    </div>
+    
+    <nav class="pagination">
+        <!-- First Page -->
+        <a href="?page=1&page_size={{ page_size }}{% if search_term %}&search={{ search_term }}{% endif %}" 
+           class="pagination-btn glass-effect {% if current_page == 1 %}disabled{% endif %}" 
+           title="First Page">
+            <i class="fas fa-angle-double-left"></i>
+        </a>
+        
+        <!-- Previous Page -->
+        <a href="?page={{ current_page - 1 }}&page_size={{ page_size }}{% if search_term %}&search={{ search_term }}{% endif %}" 
+           class="pagination-btn glass-effect {% if current_page == 1 %}disabled{% endif %}" 
+           title="Previous Page">
+            <i class="fas fa-angle-left"></i>
+        </a>
+
+        <!-- Page Numbers -->
+        {% for page_num in range(1, total_pages + 1) %}
+            {% if page_num >= current_page - 2 and page_num <= current_page + 2 %}
+                <a href="?page={{ page_num }}&page_size={{ page_size }}{% if search_term %}&search={{ search_term }}{% endif %}" 
+                   class="pagination-btn glass-effect {% if page_num == current_page %}active{% endif %}">
+                    {{ page_num }}
+                </a>
+            {% endif %}
+        {% endfor %}
+
+        <!-- Next Page -->
+        <a href="?page={{ current_page + 1 }}&page_size={{ page_size }}{% if search_term %}&search={{ search_term }}{% endif %}" 
+           class="pagination-btn glass-effect {% if current_page == total_pages %}disabled{% endif %}" 
+           title="Next Page">
+            <i class="fas fa-angle-right"></i>
+        </a>
+        
+        <!-- Last Page -->
+        <a href="?page={{ total_pages }}&page_size={{ page_size }}{% if search_term %}&search={{ search_term }}{% endif %}" 
+           class="pagination-btn glass-effect {% if current_page == total_pages %}disabled{% endif %}" 
+           title="Last Page">
+            <i class="fas fa-angle-double-right"></i>
+        </a>
+        
+        <!-- Items per page selector -->
+        <div class="per-page-selector">
+            <span>Items per page:</span>
+            <select onchange="changePageSize(this.value)">
+                <option value="5" {% if page_size == 5 %}selected{% endif %}>5</option>
+                <option value="10" {% if page_size == 10 %}selected{% endif %}>10</option>
+                <option value="25" {% if page_size == 25 %}selected{% endif %}>25</option>
+                <option value="50" {% if page_size == 50 %}selected{% endif %}>50</option>
+            </select>
+        </div>
+    </nav>
+</div>
+
+<!-- Add Contact Modal -->
+<div id="addContactModal" class="modal" style="overflow: hidden;">
+    <div class="modal-content glass-effect" style="max-height: fit-content; overflow: visible; padding: 20px;">
+        <div class="modal-header">
+            <h2>Add New Contact</h2>
+            <span class="close" onclick="closeModal('addContactModal')">&times;</span>
+        </div>
+        <form id="addContactForm" onsubmit="submitContactForm(event)">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" name="FirstName" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" name="LastName" class="form-input">
+                </div>
+                <div class="form-group full-width">
+                    <label>Email Address *</label>
+                    <input type="email" name="EmailAddress" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label>LinkedIn URL</label>
+                    <input type="url" name="LinkedInURL" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" name="PhoneNumber" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label>Company Name</label>
+                    <input type="text" name="CompanyName" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label>Job Title</label>
+                    <input type="text" name="JobTitle" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label>Campaign</label>
+                    <select name="CampaignID" class="form-input">
+                        <option value="">Select Campaign</option>
+                        {% for campaign in campaigns %}
+                        <option value="{{ campaign.CampaignID }}">{{ campaign.CampaignName }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Product</label>
+                    <select name="ProductID" class="form-input">
+                        <option value="">Select Product</option>
+                        {% for product in products %}
+                        <option value="{{ product.ProductID }}">{{ product.ProductName }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" onclick="closeModal('addContactModal')" class="btn-secondary">Cancel</button>
+                <button type="submit" class="btn-primary">Add Contact</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Upload CSV Modal -->
+<div id="uploadCsvModal" class="modal" style="overflow: hidden;">
+    <div class="modal-content glass-effect" style="max-height: 90vh; overflow-y: auto;">
+        <div class="modal-header">
+            <h2>Upload CSV</h2>
+            <span class="close" onclick="closeModal('uploadCsvModal')">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="uploadCsvForm" onsubmit="submitCsvUpload(event)">
+                <!-- CSV Format Information -->
+                <div style="margin: 0 25px 20px 25px; padding: 15px; background: rgba(37, 99, 235, 0.12); border-left: 4px solid var(--purple-primary); border-radius: 8px;">
+                    <div style="display: flex; align-items: start; gap: 10px;">
+                        <i class="fas fa-info-circle" style="color: var(--purple-secondary); margin-top: 3px; font-size: 18px;"></i>
+                        <div>
+                            <p style="margin: 0 0 8px 0; font-weight: 600; color: var(--text-primary);">CSV Format Required:</p>
+                            <p style="margin: 0; color: var(--text-secondary); font-size: 14px; line-height: 1.6;">
+                                Your CSV file must include these columns in order:<br>
+                                <code style="background: rgba(13, 25, 48, 0.45); padding: 4px 8px; border-radius: 4px; display: inline-block; margin-top: 5px; font-family: monospace;">
+                                    FirstName,LastName,EmailAddress,LinkedInURL
+                                </code>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Upload area -->
+                <div class="upload-area" id="uploadArea" onclick="document.getElementById('csvFile').click()">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Drag and drop CSV file here or <strong>click to browse</strong></p>
+                    <input type="file" id="csvFile" name="file" accept=".csv" onchange="handleFileSelect(event)" style="display: none;">
+                </div>
+                
+                <div id="fileInfo" style="display:none; margin: 15px 25px; padding: 10px; background: rgba(37, 99, 235, 0.12); border-radius: 8px; color: var(--purple-secondary);"></div>
+                
+                <!-- Campaign Dropdown -->
+                <div class="form-group" style="margin-top: 20px; padding: 0 25px;">
+                    <label for="bulkCampaignId" style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-weight: 500;">
+                        <i class="fas fa-bullhorn"></i> Assign to Campaign 
+                    </label>
+                    <select class="form-input" id="bulkCampaignId" name="campaign_id" style="width: 100%;">
+                        <option value="">-- Select Campaign --</option>
+                        {% for campaign in campaigns %}
+                        <option value="{{ campaign.CampaignID }}">{{ campaign.CampaignName }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Product Dropdown -->
+                <div class="form-group" style="margin-top: 15px; padding: 0 25px;">
+                    <label for="bulkProductId" style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-weight: 500;">
+                        <i class="fas fa-box"></i> Assign to Product (Optional)
+                    </label>
+                    <select class="form-input" id="bulkProductId" name="product_id" style="width: 100%;">
+                        <option value="">-- Select Product --</option>
+                        {% for product in products %}
+                        <option value="{{ product.ProductID }}">{{ product.ProductName }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Modal actions -->
+                <div class="modal-actions">
+                    <button type="button" onclick="closeModal('uploadCsvModal')" class="btn-secondary">Cancel</button>
+                    <button type="submit" class="btn-primary" id="uploadBtn" disabled>Upload</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="/static/js/contacts-fixed.js?v=20251113"></script>
+{% endblock %}

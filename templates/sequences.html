@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Email Sequences{% endblock %}
+{% block page_title %}Email Sequences{% endblock %}
+
+{% block extra_css %}
+<!-- Sequences-specific styles -->
+<link rel="stylesheet" href="/static/css/sequences.css?v=20251116">
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <!-- Page Actions with Search -->
+    <div class="page-actions">
+        <div class="search-box glass-effect" style="margin-right: auto;">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search sequences..." onkeyup="handleSearchKeyup(event)">
+        </div>
+        <button class="btn-primary" onclick="refreshSequences()">
+            <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+        <div class="filter-section">
+            <select id="statusFilter" onchange="loadSequences()" class="glass-effect">
+                <option value="">All Status</option>
+                <option value="Active">Active</option>
+                <option value="Replied">Replied</option>
+                <option value="OptedOut">Opted Out</option>
+            </select>
+        </div>
+    </div>
+
+                <!-- Table Container -->
+    <div class="table-container glass-effect">
+        <!-- Loading State -->
+        <div id="sequencesLoading" class="table-loading" style="display: none;">
+            <div class="spinner-small"></div>
+            <span>Loading sequences...</span>
+        </div>
+
+        <!-- No Data Message -->
+        <div id="noDataMessage" class="no-data" style="display: none;">
+            <i class="fas fa-inbox"></i>
+            <h3>No Sequences Found</h3>
+            <p>No sequences match your current filters.</p>
+        </div>
+
+        <!-- Sequences Table -->
+        <table id="sequencesTable" class="data-table">
+            <thead>
+                <tr>
+                    <th style="width: 20%;">Contact</th>
+                    <th style="width: 25%; padding-left: 60px;">Email</th>
+                    <th style="width: 18%;">Campaign</th>
+                    <th style="width: 12%;">Status</th>
+                    <th style="width: 15%;">Created Date</th>
+                    <th style="width: 10%;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="sequencesTableBody">
+                <!-- Table rows will be populated by JavaScript -->
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <div id="paginationContainer" class="pagination-container">
+            <div class="pagination-info" id="paginationInfo">
+                Showing <span id="startItem">0</span> to <span id="endItem">0</span> of <span id="totalItems">0</span> sequences
+            </div>
+            
+            <nav class="pagination">
+                <!-- First Page -->
+                <a href="#" onclick="goToPage(1); return false;" 
+                   class="pagination-btn glass-effect" 
+                   id="firstPageBtn" 
+                   title="First Page">
+                    <i class="fas fa-angle-double-left"></i>
+                </a>
+                
+                <!-- Previous Page -->
+                <a href="#" onclick="previousPage(); return false;" 
+                   class="pagination-btn glass-effect" 
+                   id="prevPageBtn" 
+                   title="Previous Page">
+                    <i class="fas fa-angle-left"></i>
+                </a>
+
+                <!-- Page Numbers -->
+                <div class="page-numbers" id="pageNumbers">
+                    <span class="current-page">Page 1 of 1</span>
+                </div>
+
+                <!-- Next Page -->
+                <a href="#" onclick="nextPage(); return false;" 
+                   class="pagination-btn glass-effect" 
+                   id="nextPageBtn" 
+                   title="Next Page">
+                    <i class="fas fa-angle-right"></i>
+                </a>
+                
+                <!-- Last Page -->
+                <a href="#" onclick="goToPage(totalPages); return false;" 
+                   class="pagination-btn glass-effect" 
+                   id="lastPageBtn" 
+                   title="Last Page">
+                    <i class="fas fa-angle-double-right"></i>
+                </a>
+                
+                <!-- Items per page selector -->
+                <div class="per-page-selector">
+                    <span>Items per page:</span>
+                    <select onchange="changePageSize(this.value)">
+                        <option value="5">5</option>
+                        <option value="10" selected>10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                    </select>
+                </div>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="loadingOverlay" class="loading-overlay" style="display: none;">
+    <div class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+</div>
+<!-- Pagination Container -->
+<div class="pagination-container" id="paginationContainer" style="display: none;">
+    <div class="pagination-info" id="paginationInfo">
+        Showing 0-0 of 0 sequences
+    </div>
+    
+    <div class="pagination-controls">
+        <div class="pagination-buttons">
+            <button class="page-btn" id="prevPage" disabled>
+                <i class="fas fa-chevron-left"></i> Previous
+            </button>
+            
+            <div class="page-numbers" id="pageNumbers">
+                <!-- Page numbers will be dynamically inserted here -->
+            </div>
+            
+            <button class="page-btn" id="nextPage" disabled>
+                Next <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="/static/js/sequences.js"></script>
+{% endblock %}

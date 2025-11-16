@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__serena__write_memory",
+      "Bash(static/css/common.css)",
+      "Bash(static/css/sequences.css)",
+      "Bash(static/css/contacts.css)",
+      "Bash(cat:*)",
+      "Bash(templates/contacts.html.tmp)",
+      "mcp__serena__get_current_config",
+      "Bash(/tmp/sequences_clean.css)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

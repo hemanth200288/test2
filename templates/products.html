@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Product Management{% endblock %}
+{% block page_title %}Products{% endblock %}
+
+{% block extra_css %}
+<!-- Products-specific styles -->
+<link rel="stylesheet" href="/static/css/products.css?v=20251116">
+{% endblock %}
+
+{% block content %}
+
+<div class="content-wrapper products-page">
+    <div class="page-header">
+        <h1>Products</h1>
+        <button class="btn-primary" onclick="openModal('productModal')">
+            <i class="fas fa-plus"></i> Add New Product
+        </button>
+    </div>
+
+    <!-- CHANGE: Removed Total Products widget as requested -->
+
+    <div class="table-container glass-effect">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Product Name</th>
+                    <th>Description</th>
+                    <th>Created Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if products %}
+                    {% for product in products %}
+                    <tr data-product-id="{{ product.ProductID }}">
+                        <td>{{ product.ProductName }}</td>
+                        <td>{{ product.ProductDescription or 'No description' }}</td>
+                        <td>
+                            {% if product.CreatedAt %}
+                                {% if product.CreatedAt is string %}
+                                    {{ product.CreatedAt[:10] }}
+                                {% else %}
+                                    {{ product.CreatedAt.strftime('%Y-%m-%d') }}
+                                {% endif %}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button" class="icon-btn glass-effect edit-product" 
+                                        onclick="editProduct({{ product.ProductID }}, '{{ product.ProductName }}', `{{ product.ProductDescription or '' | replace("'", "\\'") | replace('"', '\\"') }}`)"
+                                        title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button type="button" class="icon-btn glass-effect danger delete-product" 
+                                        onclick="deleteProduct({{ product.ProductID }})"
+                                        title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                            No products found. <a href="#" onclick="openModal('productModal')">Create one</a>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+
+        <!-- PAGINATION SECTION -->
+        {% if total_pages > 1 %}
+        <div class="pagination-container">
+            <div class="pagination-info">
+                Showing {{ start_item }} to {{ end_item }} of {{ total_count }} entries
+            </div>
+            <nav class="pagination">
+                <!-- First Page -->
+                <a href="?page=1&per_page={{ per_page }}" class="pagination-btn {% if not has_prev %}disabled{% endif %}" title="First Page">
+                    <i class="fas fa-angle-double-left"></i>
+                </a>
+                
+                <!-- Previous Page -->
+                <a href="?page={{ current_page - 1 }}&per_page={{ per_page }}" class="pagination-btn {% if not has_prev %}disabled{% endif %}" title="Previous Page">
+                    <i class="fas fa-angle-left"></i>
+                </a>
+
+                <!-- Page Numbers -->
+                {% for page_num in range(1, total_pages + 1) %}
+                    {% if page_num >= current_page - 2 and page_num <= current_page + 2 %}
+                        <a href="?page={{ page_num }}&per_page={{ per_page }}" 
+                           class="pagination-btn {% if page_num == current_page %}active{% endif %}">
+                            {{ page_num }}
+                        </a>
+                    {% endif %}
+                {% endfor %}
+
+                <!-- Next Page -->
+                <a href="?page={{ current_page + 1 }}&per_page={{ per_page }}" class="pagination-btn {% if not has_next %}disabled{% endif %}" title="Next Page">
+                    <i class="fas fa-angle-right"></i>
+                </a>
+                
+                <!-- Last Page -->
+                <a href="?page={{ total_pages }}&per_page={{ per_page }}" class="pagination-btn {% if not has_next %}disabled{% endif %}" title="Last Page">
+                    <i class="fas fa-angle-double-right"></i>
+                </a>
+            </nav>
+            
+            <!-- Items per page selector -->
+            <div class="per-page-selector">
+                <label>Items per page:</label>
+                <select onchange="changePerPage(this.value)">
+                    <option value="5" {% if per_page == 5 %}selected{% endif %}>5</option>
+                    <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
+                    <option value="25" {% if per_page == 25 %}selected{% endif %}>25</option>
+                    <option value="50" {% if per_page == 50 %}selected{% endif %}>50</option>
+                </select>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Add/Edit Product Modal -->
+<div id="productModal" class="modal">
+    <div class="modal-content glass-effect" style="max-height: fit-content; overflow: hidden;">
+        <div class="modal-header">
+            <h2 id="productModalTitle">Add New Product</h2>
+            <span class="close" onclick="closeModal('productModal')">&times;</span>
+        </div>
+        <form id="productForm" onsubmit="submitProductForm(event)">
+            <input type="hidden" id="productId">
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label>Product Name *</label>
+                    <input type="text"
+                           id="productName"
+                           name="ProductName"
+                           class="form-input"
+                           placeholder="Enter product name"
+                           required>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Description</label>
+                    <textarea id="productDescription"
+                              name="ProductDescription"
+                              class="form-input"
+                              rows="4"
+                              placeholder="Enter product description (optional)"></textarea>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" onclick="closeModal('productModal')" class="btn-secondary">Cancel</button>
+                <button type="submit" id="saveProductBtn" class="btn-primary">Save Product</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/static/js/products.js"></script>
+
+{% endblock %}

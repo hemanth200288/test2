@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Sequence Details{% endblock %}
+{% block page_title %}Sequence #{{ sequence.SequenceID }}{% endblock %}
+
+{% block extra_css %}
+<!-- Sequences-specific styles -->
+<link rel="stylesheet" href="/static/css/sequences.css?v=20251116">
+{% endblock %}
+
+{% block content %}
+<div class="sequence-detail">
+    <!-- Contact Card -->
+    <div class="contact-summary glass-effect">
+        <div class="avatar-large">{{ sequence.FirstName[0] if sequence.FirstName else 'U' }}</div>
+        <div class="contact-info">
+            <h2>{{ sequence.FirstName }} {{ sequence.LastName }}</h2>
+            <p>{{ sequence.JobTitle or 'No Title' }} at {{ sequence.CompanyName or 'No Company' }}</p>
+            <a href="mailto:{{ sequence.EmailAddress }}" class="email-link">{{ sequence.EmailAddress }}</a>
+        </div>
+        <div class="sequence-badges">
+            {% if sequence.Replied %}
+            <span class="badge success large"><i class="fas fa-reply"></i> Replied on {{ sequence.RepliedDate.strftime('%b %d, %Y') if sequence.RepliedDate else 'N/A' }}</span>
+            {% endif %}
+            {% if sequence.OptedOut %}
+            <span class="badge danger large"><i class="fas fa-ban"></i> Opted Out</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Email Timeline -->
+    <div class="email-timeline glass-effect">
+        <h3><i class="fas fa-stream"></i> Email Sequence Progress</h3>
+        
+        {% for email in emails %}
+        <div class="timeline-item">
+            <div class="timeline-marker {{ email.EmailStatus | lower }}">
+                <span class="step-number">{{ email.StepNumber }}</span>
+            </div>
+            <div class="timeline-content">
+                <div class="email-card glass-effect">
+                    <div class="email-header">
+                        <h4>{{ email.Subject or 'No Subject' }}</h4>
+                        <span class="status-badge {{ email.EmailStatus | lower }}">{{ email.EmailStatus }}</span>
+                    </div>
+                    
+                    {% if email.Body %}
+                    <div class="email-body">
+                        {{ email.Body | safe }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="email-meta">
+                        {% if email.Email1ScheduledDate %}
+                        <span><i class="fas fa-calendar"></i> Scheduled: {{ email.Email1ScheduledDate.strftime('%b %d, %Y %I:%M %p') }}</span>
+                        {% endif %}
+                        {% if email.SentDate %}
+                        <span><i class="fas fa-paper-plane"></i> Sent: {{ email.SentDate.strftime('%b %d, %Y %I:%M %p') }}</span>
+                        {% endif %}
+                        {% if email.GeneratedDate %}
+                        <span><i class="fas fa-robot"></i> Generated: {{ email.GeneratedDate.strftime('%b %d, %Y %I:%M %p') }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    {% if email.FailureReason %}
+                    <div class="failure-reason">
+                        <i class="fas fa-exclamation-circle"></i> {{ email.FailureReason }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="email-actions">
+                        {% if email.EmailStatus == 'Failed' %}
+                        <button onclick="retryEmail({{ email.EmailLogID }})" class="btn-warning">
+                            <i class="fas fa-redo"></i> Retry
+                        </button>
+                        {% endif %}
+                        {% if email.MessageID %}
+                        <span class="message-id">Message ID: {{ email.MessageID[:20] }}...</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Sequence Controls -->
+    <div class="sequence-controls glass-effect">
+        <h3>Sequence Controls</h3>
+        <div class="control-buttons">
+            <button onclick="pauseSequence({{ sequence.SequenceID }})" class="btn-warning">
+                <i class="fas fa-pause"></i> Pause Sequence
+            </button>
+            <button onclick="resumeSequence({{ sequence.SequenceID }})" class="btn-success">
+                <i class="fas fa-play"></i> Resume Sequence
+            </button>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/sequence_detail.js"></script>
+{% endblock %}
